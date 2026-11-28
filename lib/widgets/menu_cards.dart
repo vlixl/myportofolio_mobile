@@ -20,7 +20,10 @@ class ItemCard extends StatelessWidget {
 
     final title = Text(
       item.name,
-      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+        fontWeight: FontWeight.bold,
+        color: Color.lerp(item.color, Colors.black, 0.2),
+      ),
       maxLines: 1,
     );
 
@@ -36,18 +39,7 @@ class ItemCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text("You pressed the ${item.name} button!"),
-                backgroundColor: item.color,
-              ),
-            );
-
-          item.onTap(context);
-        },
+        onTap: () => item.onTap(context),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40),
           child: content,

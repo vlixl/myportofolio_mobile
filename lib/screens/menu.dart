@@ -88,7 +88,7 @@ class MyHomePage extends StatelessWidget {
   ) {
     final heading = Text(
       title,
-      style: Theme.of(context).textTheme.headlineSmall,
+      style: Theme.of(context).textTheme.headlineLarge,
     );
 
     final grid = GridView.count(
@@ -129,14 +129,14 @@ class MyHomePage extends StatelessWidget {
                 letterSpacing: 3,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             Text(
               'Welcome to MyPortfolio',
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 20),
             Text(
               'A curious little CS student who loves mathematics, elegant code, and refactoring things that probably didn\'t need refactoring.',
               style: theme.textTheme.bodyLarge?.copyWith(
