@@ -13,22 +13,23 @@ import 'package:myportofolio_mobile/screens/account/register_screen.dart';
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
 
-  Widget _buildHeader() {
-    return const DrawerHeader(
-      decoration: BoxDecoration(color: Colors.indigo),
+  Widget _buildHeader(BuildContext context) {
+    return DrawerHeader(
+      decoration: const BoxDecoration(color: Colors.indigo),
+      // Space between the header text and its edges
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'My Portfolio',
-            style: TextStyle(
-              fontSize: 30,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
           ),
-          SizedBox(height: 10),
-          Text(
+          const SizedBox(height: 10),
+          const Text(
             'Explore personal projects and experiences!',
             style: TextStyle(fontSize: 15, color: Colors.white),
           ),
@@ -71,10 +72,9 @@ class LeftDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    
     final navigation = ListView(
       children: [
-        _buildHeader(),
+        _buildHeader(context),
 
         ListTile(
           leading: const Icon(Icons.home_outlined),
@@ -147,12 +147,21 @@ class LeftDrawer extends StatelessWidget {
     );
 
     return Drawer(
-      child: Column(
-        children: [
-          Expanded(child: navigation),
-          const Divider(),
-          SafeArea(top: false, child: _buildAuthSection(context)),
-        ],
+      // Moves every item in the drawer in from the left edge,
+      // in line with the header text
+      child: ListTileTheme(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Column(
+          children: [
+            Expanded(child: navigation),
+            const Divider(),
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.only(bottom: 12),
+              child: _buildAuthSection(context),
+            ),
+          ],
+        ),
       ),
     );
   }
