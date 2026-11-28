@@ -3,6 +3,7 @@ import 'package:myportofolio_mobile/models/project.dart';
 import 'package:myportofolio_mobile/screens/project/project_detail_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/widgets/list_widgets.dart';
 import 'package:provider/provider.dart';
 
 class ProjectListScreen extends StatefulWidget {
@@ -26,7 +27,11 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     setState(() {
       _projectsFuture = future;
     });
-    await future;
+    try {
+      await future;
+    } on Object {
+      // FutureBuilder already shows the error screen, so don't throw it again
+    }
   }
 
   @override
@@ -86,7 +91,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   Widget _buildEmptyScreen() {
     return RefreshIndicator(
       onRefresh: _reload,
-      child: SingleChildScrollView(
+      child: const SingleChildScrollView(
         physics: AlwaysScrollableScrollPhysics(),
         child: Center(child: Text('No projects found.')),
       ),
@@ -100,121 +105,33 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: projects.length + 1,
         itemBuilder: (context, index) {
-          if (index == 0) return _buildHeader();
+          if (index == 0) {
+            return const ListHeader(
+              heading: 'My Projects',
+              subheading: 'A collection of ideas brought to life through code.',
+            );
+          }
 
-          return buildColorfulCard(projects[index - 1], index - 1);
+          return _buildCard(projects[index - 1], index - 1);
         },
       ),
     );
   }
 
-  Widget _buildHeader() {
-    final theme = Theme.of(context);
+  Widget _buildCard(Project project, int index) {
+    final color = ColorfulCard.colorFor(index);
 
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        spacing: 8,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'PORTFOLIO',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.primary,
-              letterSpacing: 3,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'My Projects',
-            style: theme.textTheme.displayMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'A collection of ideas brought to life through code.',
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color getCardColor(int index) {
-    const colors = [
-      Colors.red,
-      Colors.orange,
-      Colors.amber,
-      Colors.teal,
-      Colors.indigo,
-      Colors.deepPurple,
-    ];
-
-    return colors[index % colors.length];
-  }
-
-  Widget buildColorfulCard(Project project, int index) {
-    final theme = Theme.of(context);
-    final color = getCardColor(index);
-
-    final icon = CircleAvatar(
-      radius: 24,
-      backgroundColor: color,
-      foregroundColor: Colors.white,
-      child: const Icon(Icons.code),
-    );
-
-    final title = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 15),
-      child: Text(
-        project.title,
-        style: theme.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: Color.lerp(color, Colors.black, 0.2),
-        ),
-      ),
-    );
-
-    final subtitle = Column(
-      spacing: 12,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Chip(
-          label: Text(
-            project.techStack,
-            style: TextStyle(color: Color.lerp(color, Colors.black, 0.2)),
-          ),
-          backgroundColor: color.withValues(alpha: 0.2),
-          shape: const StadiumBorder(),
-          side: BorderSide.none,
-        ),
-        Text(
-          project.description,
-          style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
-        ),
-      ],
-    );
-
-    return Card(
-      elevation: 5,
-      color: Color.lerp(theme.colorScheme.surface, color, 0.08),
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(24),
-        horizontalTitleGap: 20,
-        leading: icon,
-        title: title,
-        subtitle: subtitle,
-        trailing: Icon(Icons.chevron_right_rounded, color: color),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                ProjectDetailScreen(project: project, color: color),
-          ),
+    return ColorfulCard(
+      icon: Icons.code,
+      title: project.title,
+      label: project.techStack,
+      description: project.description,
+      color: color,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              ProjectDetailScreen(project: project, color: color),
         ),
       ),
     );

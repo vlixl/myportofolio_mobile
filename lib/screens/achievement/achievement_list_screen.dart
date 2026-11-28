@@ -3,6 +3,7 @@ import 'package:myportofolio_mobile/models/achievement.dart';
 import 'package:myportofolio_mobile/screens/achievement/achievement_detail_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/widgets/list_widgets.dart';
 import 'package:provider/provider.dart';
 
 class AchievementListScreen extends StatefulWidget {
@@ -26,7 +27,11 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
     setState(() {
       _achievementsFuture = future;
     });
-    await future;
+    try {
+      await future;
+    } on Object {
+      // FutureBuilder already shows the error screen, so don't throw it again
+    }
   }
 
   @override
@@ -86,7 +91,7 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
   Widget _buildEmptyScreen() {
     return RefreshIndicator(
       onRefresh: _reload,
-      child: SingleChildScrollView(
+      child: const SingleChildScrollView(
         physics: AlwaysScrollableScrollPhysics(),
         child: Center(child: Text('No achievements found.')),
       ),
@@ -100,121 +105,33 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: achievements.length + 1,
         itemBuilder: (context, index) {
-          if (index == 0) return _buildHeader();
+          if (index == 0) {
+            return const ListHeader(
+              heading: 'My Achievements',
+              subheading: 'Milestones and recognitions along the way.',
+            );
+          }
 
-          return buildColorfulCard(achievements[index - 1], index - 1);
+          return _buildCard(achievements[index - 1], index - 1);
         },
       ),
     );
   }
 
-  Widget _buildHeader() {
-    final theme = Theme.of(context);
+  Widget _buildCard(Achievement achievement, int index) {
+    final color = ColorfulCard.colorFor(index);
 
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        spacing: 8,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'PORTFOLIO',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.primary,
-              letterSpacing: 3,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'My Achievements',
-            style: theme.textTheme.displayMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Milestones and recognitions along the way.',
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color getCardColor(int index) {
-    const colors = [
-      Colors.red,
-      Colors.orange,
-      Colors.amber,
-      Colors.teal,
-      Colors.indigo,
-      Colors.deepPurple,
-    ];
-
-    return colors[index % colors.length];
-  }
-
-  Widget buildColorfulCard(Achievement achievement, int index) {
-    final theme = Theme.of(context);
-    final color = getCardColor(index);
-
-    final icon = CircleAvatar(
-      radius: 24,
-      backgroundColor: color,
-      foregroundColor: Colors.white,
-      child: const Icon(Icons.emoji_events),
-    );
-
-    final title = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 15),
-      child: Text(
-        '${achievement.award} ${achievement.awardLabel}',
-        style: theme.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: Color.lerp(color, Colors.black, 0.2),
-        ),
-      ),
-    );
-
-    final subtitle = Column(
-      spacing: 12,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Chip(
-          label: Text(
-            achievement.category,
-            style: TextStyle(color: Color.lerp(color, Colors.black, 0.2)),
-          ),
-          backgroundColor: color.withValues(alpha: 0.2),
-          shape: const StadiumBorder(),
-          side: BorderSide.none,
-        ),
-        Text(
-          achievement.description,
-          style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
-        ),
-      ],
-    );
-
-    return Card(
-      elevation: 5,
-      color: Color.lerp(theme.colorScheme.surface, color, 0.08),
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(24),
-        horizontalTitleGap: 20,
-        leading: icon,
-        title: title,
-        subtitle: subtitle,
-        trailing: Icon(Icons.chevron_right_rounded, color: color),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                AchievementDetailScreen(achievement: achievement, color: color),
-          ),
+    return ColorfulCard(
+      icon: Icons.emoji_events,
+      title: '${achievement.award} ${achievement.awardLabel}',
+      label: achievement.category,
+      description: achievement.description,
+      color: color,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              AchievementDetailScreen(achievement: achievement, color: color),
         ),
       ),
     );
