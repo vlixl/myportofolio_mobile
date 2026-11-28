@@ -76,14 +76,14 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run -d chrome --dart-define=API_BASE_URL=https://leow-vincent-myportofolio.pws.cs.ui.ac.id
 ```
 
-
-
+# Pertanyaan-Pertanyaan Refleksi
 
 ## Tugas 7
 
 ### AI Declaration
 Dalam pengerjaan tugas 7, AI digunakan dalam memahami beberapa konsep-konsep flutter seperti widget tree, state, serta mengidentifikasi fungsi dan kegunaan masing-masing widget. Secara umum, AI berguna dalam memahami dan berdiskusi tentang hal-hal yang tidak tertera dalam dokumentasi. Contohnya, AI dapat membantu menjelaskan bagaimana masing-masing widget saling berinteraksi dalam suatu aplikasi, serta bagaimana arsitektur pemrograman yang cocok digunakan dalam persoalan tertentu. 
 
+### Jawaban
 1. Widget tree dalam flutter adalah kerangka hierarkis yang menunjukkan hubungan antar-widget dalam sebuah antarmuka. Dalam ini, hubungan parent-child secara umum berarti parent widget akan membungkus child widget di dalamnya. Sebagai contoh, widget Center yang membungkus widget Text akan mengetengahkan widget Text tersebut.
 
 2. Widget-widget yang digunakan meliputi:
@@ -131,6 +131,8 @@ Dalam pengerjaan tugas 7, AI digunakan dalam memahami beberapa konsep-konsep flu
 ### AI Declaration
 Dalam pengerjaan tugas 8, saya menggunakan ChatGPT sebagai alat bantu untuk memahami konsep navigasi, struktur widget, layout, dan validasi form pada Flutter. AI juga digunakan untuk memeriksa kesesuaian penjelasan dengan implementasi kode pada repository.
 
+
+### Jawaban
 1. Perbedaan ketiga aksi navigator:
     - `Navigator.push()` membuka sebuah page baru dan menambahkannya pada _navigation stack_, dengan page sebelumnya tetap berada di bawahnya
     - `Navigator.pushReplacement()` membuka sebuah page baru, menggantikan page sebelumnya dalam stack
@@ -149,3 +151,25 @@ Dalam pengerjaan tugas 8, saya menggunakan ChatGPT sebagai alat bantu untuk mema
     Sebagai contoh, field nama project menolak input yang kosong atau hanya memiliki whitespace karena nama projek wajib diisi. Validator tersebut menggunakan `trim().isEmpty` dalam implementasinya.
 
     Memilih jenis input atau papan ketik saja belum cukup karena hal tersebut hanya memengaruhi bagaimana pengguna memasukkan informasi, tanpa menjamin sebuah input yang valid. Validator tetap dibutuhkan untuk memastikan bahwa input memenuhi syarat yang ditetapkan.
+
+## Tugas 9
+
+### AI Declaration
+Dalam tugas 9, AI yang digunakan adalah Claude dan ChatGPT. Dalam hal ini, setiap AI memiliki kelebihan dan kekurangan masing-masing. ChatGPT lebih cocok untuk mencari ide dan draf untuk desain aplikasi, namun lemah dalam mengerjakan hal-hal teknis. Sedangkan, Claude lebih efisien dalam mengatasi persoalan-persoalan yang teknis seperti membuat kode backend, tetapi lebih sulit untuk menyelesaikan masalah-masalah abstrak yang tidak selalu memiliki objektif yang jelas. 
+
+Untuk tugas ini secara khusus, saya menggunakan ChatGPT untuk brainstorming ide, sedangkan Claude digunakan untuk debugging kode dan memilah dokumentasi Flutter. Saya juga menggunakan keduanya untuk memahami konsep-konsep dalam tugas.
+
+### Jawaban
+1. Sebuah model dengan `@JsonSerializable` memeriksa nama dan tipe field dalam compile time dan mengubah `awardLabel` menjadi `award_label` secara otomatis, sehingga tidak bisa terkirim dengan key atau tipe yang salah seperti bila dilakukan dengan map mentah. `@JsonKey(includeToJson: false)` memastikan bahwa `id` yang diberikan server tidak terkirim dalam request `POST`. 
+
+    _Bug yang dicegah:_ Field `month` pada form `Achievement` awalnya disimpan sebagai `"January"`. Namun, model memiliki `int month` yang membuatnya menjadi compile error, daripada error 400 dari Django saat runtime.
+
+2. `build()` dapat dijalankan beberapa kali, sehingga sebuah `Future` yang diinisialisasi di situ akan mengirim request baru setiap rebuild dan akan terus mengulang spinner loading. `initState()` berjalan sekali, `_reload()` menghasilkan `Future` yang baru hanya ketika di-refresh. 
+
+    Melempar `ApiException` menjaga status code, sehingga app dapat mengatasi sebuah 401 dengan meminta untuk login kembali. `FutureBuilder` mengubahnya menjadi tampilan error dengan retry. Sebuah `null` menutupi apa yang bermasalah, dan mudah untuk terlupakan.
+
+3. `SessionAuthentication` menggunakan sebuah cookie yang dikirim otomatis oleh browser ditambah proteksi CSRF, sehingga lebih cocok digunakan oleh website. Sedangkan, `TokenAuthentication` bekerja dengan mengirim `Authorization: Token <key>` dalam request header tanpa cookies atau CSRF, sehingga lebih cocok digunakan dalam mobile app. Hal itu adalah alasan app flutter menggunakannya. Session auth tetap diaktifkan untuk website Django, admin, dan browsable API DRF yang diakses melalui browser."
+
+4. `build` (very_good_workflows) memeriksa kualitas kode dimulai dari `pub get`, `build_runner`, memeriksa format, `flutter analyze`, dan `flutter test` dengan coverage. Sedangkan, `build_apk` berjalan hanya bila `build` telah pass. Hal ini akan membangun APK yang menunjuk pada backend PWS dan mengunggahnya sebagai `app-release-apk`.
+
+    `*.g.dart` dimasukkan gitignore karena kode tersebut di-generate dari model, sehingga meng-commit file tersebut merisikokan pengunggahan berkas yang outdated, dan diff yang berantakan. CI meng-generate-nya dengan `build_runner` sebelum analisis dan building.
