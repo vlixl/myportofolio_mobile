@@ -363,6 +363,16 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
           onPressed: () {
             Navigator.pop(context);
             _formKey.currentState!.reset();
+            // reset() only clears the fields on screen, so clear the saved values too
+            setState(() {
+              _award = "";
+              _awardLabel = "";
+              _category = "";
+              _year = null;
+              _event = "";
+              _organization = "";
+              _description = "";
+            });
           },
         ),
       ],

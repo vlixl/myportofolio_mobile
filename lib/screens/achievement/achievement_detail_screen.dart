@@ -48,7 +48,7 @@ class AchievementDetailScreen extends StatelessWidget {
 
     final category = Chip(
       label: Text(achievement.category, style: TextStyle(color: accent)),
-      backgroundColor: color.withValues(alpha: 0.12),
+      backgroundColor: color.withValues(alpha: 0.2),
       shape: const StadiumBorder(),
       side: BorderSide.none,
     );

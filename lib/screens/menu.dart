@@ -30,7 +30,7 @@ class MyHomePage extends StatelessWidget {
     ItemHomepage(
       "Projects",
       Icons.folder,
-      Colors.purple,
+      Colors.purple.shade400,
       (BuildContext context) => Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const ProjectListScreen()),
@@ -40,7 +40,7 @@ class MyHomePage extends StatelessWidget {
     ItemHomepage(
       "Achievements",
       Icons.emoji_events,
-      Colors.amber,
+      Colors.amber.shade600,
       (BuildContext context) => Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const AchievementListScreen()),
@@ -60,7 +60,7 @@ class MyHomePage extends StatelessWidget {
       );
     }),
 
-    ItemHomepage("Add Achievement", Icons.add_circle, Colors.lightBlue, (
+    ItemHomepage("Add Achievement", Icons.add_circle, Colors.green, (
       BuildContext context,
     ) async {
       if (!await ensureLoggedIn(context)) return;
@@ -129,21 +129,21 @@ class MyHomePage extends StatelessWidget {
                 letterSpacing: 3,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 50),
             Text(
               'Welcome to MyPortfolio',
-              style: theme.textTheme.headlineMedium?.copyWith(
+              style: theme.textTheme.displayMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 30),
             Text(
               'A curious little CS student who loves mathematics, elegant code, and refactoring things that probably didn\'t need refactoring.',
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const Divider(height: 48),
+            const Divider(height: 60),
             _buildDetail(context, 'Name', nama),
             const SizedBox(height: 16),
             Row(

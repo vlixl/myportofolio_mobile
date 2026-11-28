@@ -112,7 +112,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 32, 32, 16),
+      padding: const EdgeInsets.all(32),
       child: Column(
         spacing: 8,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,12 +124,14 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
               letterSpacing: 3,
             ),
           ),
+          const SizedBox(height: 6),
           Text(
             'My Projects',
-            style: theme.textTheme.displaySmall?.copyWith(
+            style: theme.textTheme.displayMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
+          const SizedBox(height: 6),
           Text(
             'A collection of ideas brought to life through code.',
             style: theme.textTheme.bodyLarge?.copyWith(
@@ -167,7 +169,13 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
 
     final title = Padding(
       padding: const EdgeInsets.symmetric(vertical: 15),
-      child: Text(project.title, style: theme.textTheme.titleLarge),
+      child: Text(
+        project.title,
+        style: theme.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: Color.lerp(color, Colors.black, 0.2),
+        ),
+      ),
     );
 
     final subtitle = Column(
@@ -191,6 +199,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     );
 
     return Card(
+      elevation: 5,
       color: Color.lerp(theme.colorScheme.surface, color, 0.08),
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       child: ListTile(

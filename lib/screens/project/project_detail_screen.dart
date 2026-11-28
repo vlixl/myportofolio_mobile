@@ -33,7 +33,7 @@ class ProjectDetailScreen extends StatelessWidget {
 
     final techStack = Chip(
       label: Text(project.techStack, style: TextStyle(color: accent)),
-      backgroundColor: color.withValues(alpha: 0.12),
+      backgroundColor: color.withValues(alpha: 0.2),
       shape: const StadiumBorder(),
       side: BorderSide.none,
     );

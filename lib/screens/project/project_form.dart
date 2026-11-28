@@ -251,6 +251,14 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
           onPressed: () {
             Navigator.pop(context);
             _formKey.currentState!.reset();
+            // reset() only clears the fields on screen, so clear the saved values too
+            setState(() {
+              _title = "";
+              _description = "";
+              _techStack = "";
+              _projectUrl = "";
+              _projectImageUrl = "";
+            });
           },
         ),
       ],

@@ -112,7 +112,7 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 32, 32, 16),
+      padding: const EdgeInsets.all(32),
       child: Column(
         spacing: 8,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,12 +124,14 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
               letterSpacing: 3,
             ),
           ),
+          const SizedBox(height: 6),
           Text(
             'My Achievements',
-            style: theme.textTheme.displaySmall?.copyWith(
+            style: theme.textTheme.displayMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
+          const SizedBox(height: 6),
           Text(
             'Milestones and recognitions along the way.',
             style: theme.textTheme.bodyLarge?.copyWith(
@@ -169,7 +171,10 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
       padding: const EdgeInsets.symmetric(vertical: 15),
       child: Text(
         '${achievement.award} ${achievement.awardLabel}',
-        style: theme.textTheme.titleLarge,
+        style: theme.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: Color.lerp(color, Colors.black, 0.2),
+        ),
       ),
     );
 
@@ -194,6 +199,7 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
     );
 
     return Card(
+      elevation: 5,
       color: Color.lerp(theme.colorScheme.surface, color, 0.08),
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       child: ListTile(

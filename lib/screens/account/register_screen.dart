@@ -280,7 +280,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               // Keeps the form a comfortable width on wide screens
               constraints: const BoxConstraints(maxWidth: 420),
               child: Card(
-                elevation: 2,
+                elevation: 10,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
                 ),
