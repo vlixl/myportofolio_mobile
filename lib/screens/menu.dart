@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/screens/account/login_screen.dart';
 import 'package:myportofolio_mobile/screens/achievement/achievement_form.dart';
 import 'package:myportofolio_mobile/screens/achievement/achievement_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project/project_form.dart';
@@ -72,14 +73,27 @@ class MyHomePage extends StatelessWidget {
     }),
   ];
 
-  late final List<ItemHomepage> authItems = [
-    ItemHomepage("Logout", Icons.logout, Colors.red, (BuildContext context) {
+  late final ItemHomepage loginItem = ItemHomepage(
+    "Login",
+    Icons.login,
+    Colors.green,
+    (BuildContext context) => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
+    ),
+  );
+
+  late final ItemHomepage logoutItem = ItemHomepage(
+    "Logout",
+    Icons.logout,
+    Colors.red,
+    (BuildContext context) {
       context.read<AuthState>().logout();
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Logout successful')));
-    }),
-  ];
+    },
+  );
 
   Widget _buildSection(
     BuildContext context,
@@ -184,6 +198,8 @@ class MyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // watch: rebuilds the page when the user logs in or out
+    final isLoggedIn = context.watch<AuthState>().isLoggedIn;
 
     final content = Column(
       spacing: 32,
@@ -192,7 +208,9 @@ class MyHomePage extends StatelessWidget {
         _buildHero(context),
         _buildSection(context, 'Explore', exploreItems),
         _buildSection(context, 'Create', createItems),
-        _buildSection(context, 'Account', authItems),
+        _buildSection(context, 'Account', [
+          isLoggedIn ? logoutItem : loginItem,
+        ]),
       ],
     );
 
