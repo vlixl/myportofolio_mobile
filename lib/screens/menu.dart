@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/achievement/achievement_form.dart';
+import 'package:myportofolio_mobile/screens/achievement/achievement_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project/project_form.dart';
 import 'package:myportofolio_mobile/screens/project/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
-import 'package:provider/provider.dart';
 import 'package:myportofolio_mobile/widgets/menu_cards.dart';
+import 'package:provider/provider.dart';
 
 class ItemHomepage {
   final String name;
@@ -33,6 +34,16 @@ class MyHomePage extends StatelessWidget {
       (BuildContext context) => Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const ProjectListScreen()),
+      ),
+    ),
+
+    ItemHomepage(
+      "View Achievements",
+      Icons.emoji_events,
+      Colors.amber,
+      (BuildContext context) => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const AchievementListScreen()),
       ),
     ),
 
@@ -63,7 +74,6 @@ class MyHomePage extends StatelessWidget {
         context,
       ).showSnackBar(const SnackBar(content: Text('Logout successful')));
     }),
-    
   ];
 
   @override
@@ -77,7 +87,8 @@ class MyHomePage extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       drawer: const LeftDrawer(),
-      body: Padding(
+      // Scrolls when the buttons don't fit on screen
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -108,11 +119,13 @@ class MyHomePage extends StatelessWidget {
                   ),
 
                   GridView.count(
-                    primary: true,
+                    // The page scrolls, so the grid itself doesn't
+                    primary: false,
+                    physics: const NeverScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(20),
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
-                    crossAxisCount: 4,
+                    crossAxisCount: 3,
                     shrinkWrap: true,
                     children: items.map((ItemHomepage item) {
                       return ItemCard(item);

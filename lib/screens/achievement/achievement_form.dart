@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/models/achievement.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 class AchievementFormPage extends StatefulWidget {
   const AchievementFormPage({super.key});
@@ -11,12 +16,14 @@ class AchievementFormPage extends StatefulWidget {
 class _AchievementFormPageState extends State<AchievementFormPage> {
   final _formKey = GlobalKey<FormState>();
 
+  // Same fields and types as the Achievement model
   String _award = "";
+  String _awardLabel = "";
   String _category = "";
-  String _month = "January";
-  String _year = "";
+  int _month = 1; // 1 (January) through 12 (December)
+  int? _year;
   String _event = "";
-  String _organizer = "";
+  String _organization = "";
   String _description = "";
 
   final List<String> _months = [
@@ -43,11 +50,12 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildAwardField(),
+            _buildAwardLabelField(),
             _buildCategoryField(),
             _buildMonthField(),
             _buildYearField(),
             _buildEventField(),
-            _buildOrganizerField(),
+            _buildOrganizationField(),
             _buildDescriptionField(),
             _buildSubmitButton(),
           ],
@@ -79,7 +87,7 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
       padding: const EdgeInsets.all(8.0),
       child: TextFormField(
         decoration: InputDecoration(
-          hintText: "1st Place",
+          hintText: "Example: 1st, Gold, Honorable",
           labelText: "Award",
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
         ),
@@ -98,12 +106,36 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
     );
   }
 
+  Widget _buildAwardLabelField() {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: TextFormField(
+        decoration: InputDecoration(
+          hintText: "Example: Place, Medal, Mention",
+          labelText: "Award Label",
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
+        ),
+        onChanged: (String? value) {
+          setState(() {
+            _awardLabel = value!;
+          });
+        },
+        validator: (String? value) {
+          if (value == null || value.trim().isEmpty) {
+            return "Award label must not be empty!";
+          }
+          return null;
+        },
+      ),
+    );
+  }
+
   Widget _buildCategoryField() {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: TextFormField(
         decoration: InputDecoration(
-          hintText: "Example: Mathematics, English, etc. (Optional)",
+          hintText: "Example: Mathematics, English, etc.",
           labelText: "Category",
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
         ),
@@ -112,6 +144,12 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
             _category = value!;
           });
         },
+        validator: (String? value) {
+          if (value == null || value.trim().isEmpty) {
+            return "Category must not be empty!";
+          }
+          return null;
+        },
       ),
     );
   }
@@ -119,19 +157,18 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
   Widget _buildMonthField() {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: DropdownButtonFormField<String>(
+      child: DropdownButtonFormField<int>(
         decoration: InputDecoration(
           labelText: "Month",
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
         ),
         initialValue: _month,
-        items: _months
-            .map(
-              (category) =>
-                  DropdownMenuItem(value: category, child: Text(category)),
-            )
-            .toList(),
-        onChanged: (String? newValue) {
+        // Shows the month name, but stores its number (January = 1)
+        items: [
+          for (var number = 1; number <= 12; number++)
+            DropdownMenuItem(value: number, child: Text(_months[number - 1])),
+        ],
+        onChanged: (int? newValue) {
           setState(() {
             _month = newValue!;
           });
@@ -149,16 +186,17 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
           labelText: "Year",
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
         ),
+        keyboardType: TextInputType.number,
         onChanged: (String? value) {
           setState(() {
-            _year = value!;
+            _year = int.tryParse(value!.trim());
           });
         },
         validator: (String? value) {
           if (value == null || value.trim().isEmpty) {
             return "Year must not be empty!";
           } else {
-            final num = int.tryParse(value);
+            final num = int.tryParse(value.trim());
 
             if (num == null || num < 0) {
               return "Year must be a positive number!";
@@ -175,7 +213,7 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
       padding: const EdgeInsets.all(8.0),
       child: TextFormField(
         decoration: InputDecoration(
-          hintText: "Example: Olimpiade Sains Nasional",
+          hintText: "Example: Olimpiade Sains Nasional (Optional)",
           labelText: "Event",
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
         ),
@@ -184,28 +222,22 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
             _event = value!;
           });
         },
-        validator: (String? value) {
-          if (value == null || value.trim().isEmpty) {
-            return "Event must not be empty!";
-          }
-          return null;
-        },
       ),
     );
   }
 
-  Widget _buildOrganizerField() {
+  Widget _buildOrganizationField() {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: TextFormField(
         decoration: InputDecoration(
-          hintText: "Example: Pusat Prestasi Nasional",
-          labelText: "Organizer",
+          hintText: "Example: Pusat Prestasi Nasional (Optional)",
+          labelText: "Organization",
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
         ),
         onChanged: (String? value) {
           setState(() {
-            _organizer = value!;
+            _organization = value!;
           });
         },
       ),
@@ -246,19 +278,64 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
           style: ButtonStyle(
             backgroundColor: WidgetStateProperty.all(Colors.lightBlue),
           ),
-          onPressed: () {
-            if (_formKey.currentState!.validate()) {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return _buildFormReport();
-                },
-              );
-            }
-          },
+          onPressed: _submit,
           child: const Text("Save", style: TextStyle(color: Colors.white)),
         ),
       ),
+    );
+  }
+
+  Future<void> _submit() async {
+    if (!await ensureLoggedIn(context)) return;
+    if (!mounted) return;
+    if (!_formKey.currentState!.validate()) return;
+
+    final token = context.read<AuthState>().token;
+    if (token == null) return;
+
+    try {
+      await context.read<ApiClient>().createAchievement(
+        _buildAchievement(),
+        token: token,
+      );
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        builder: (context) {
+          return _buildFormReport();
+        },
+      );
+    } on ApiException catch (e) {
+      await _handleApiError(e);
+    }
+  }
+
+  Achievement _buildAchievement() {
+    return Achievement(
+      award: _award,
+      awardLabel: _awardLabel,
+      category: _category,
+      month: _month,
+      year: _year!,
+      event: _event,
+      organization: _organization,
+      description: _description,
+    );
+  }
+
+  Future<void> _handleApiError(ApiException e) async {
+    if (!mounted) return;
+
+    // An expired or invalid token: log out and ask the user to log in again
+    if (e.statusCode == 401) {
+      await context.read<AuthState>().logout();
+      if (!mounted) return;
+      await ensureLoggedIn(context);
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Failed to create achievement: ${e.statusCode}')),
     );
   }
 
@@ -267,11 +344,12 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Award: $_award'),
+        Text('Award Label: $_awardLabel'),
         Text('Category: $_category'),
-        Text('Month: $_month'),
+        Text('Month: ${_months[_month - 1]}'),
         Text('Year: $_year'),
         Text('Event: $_event'),
-        Text('Organization: $_organizer'),
+        Text('Organization: $_organization'),
         Text('Description: $_description'),
       ],
     );
