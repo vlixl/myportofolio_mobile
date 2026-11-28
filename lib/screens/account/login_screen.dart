@@ -53,7 +53,9 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _openRegister() async {
     final registered = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (context) => const RegisterScreen()),
+      MaterialPageRoute(
+        builder: (context) => const RegisterScreen(openedFromLogin: true),
+      ),
     );
     // Registering also logs in, so close the login screen as a successful login.
     if (registered == true && mounted) {

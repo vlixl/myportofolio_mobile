@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/screens/account/login_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +10,10 @@ import 'package:provider/provider.dart';
 ///
 /// Pops with `true` when registration succeeds.
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, this.openedFromLogin = false});
+
+  /// True when the login screen opened this screen, so "Log in" can just go back.
+  final bool openedFromLogin;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -26,6 +30,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   /// Errors returned by Django, keyed by field (username, password1, password2).
   Map<String, String> _serverErrors = {};
+
+  void _openLogin() {
+    if (widget.openedFromLogin) {
+      // The login screen is right behind this one
+      Navigator.pop(context);
+    } else {
+      // Opened from somewhere else (e.g. the drawer): swap this screen for login
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+    }
+  }
 
   Future<void> _submit() async {
     setState(() {
@@ -228,7 +245,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       children: [
         const Text('Already have an account?'),
         TextButton(
-          onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+          onPressed: _isSubmitting ? null : _openLogin,
           child: const Text('Log in'),
         ),
       ],
