@@ -1,8 +1,87 @@
 # myportofolio_mobile
+[![CI](https://github.com/vlixl/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/vlixl/myportofolio_mobile/actions/workflows/main.yaml)
 
-### Tugas 7
 
-#### AI Declaration
+## Local Development Setup
+
+This guide explains how to run the MyPortfolio Flutter app on your machine.
+
+### Prerequisites
+
+- Flutter SDK with Dart 3.12 or later (check with `flutter --version`)
+- One of the following targets:
+  - An Android emulator, set up through Android Studio's Device Manager
+  - Google Chrome
+- The MyPortfolio Django backend, running locally (Follow its `SETUP.md`)
+
+### 1. Build
+
+From the project root:
+
+```bash
+
+# Install the packages listed in pubspec.yaml
+flutter pub get
+
+# Generate the .g.dart files for the models in lib/models/
+dart run build_runner build --delete-conflicting-outputs
+
+```
+
+### 2. Run the app
+
+1. Option A: Android emulator
+
+```bash
+# Start an android emulator 
+flutter run
+```
+
+2. Option B: Chrome
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+### Configuration
+
+The backend address is set in `lib/config.dart` and can be overridden at launch:
+
+```bash
+flutter run --dart-define=API_BASE_URL=<backend URL>
+```
+
+- Android emulator: `http://10.0.2.2:8000` (default)
+- Chrome: `http://localhost:8000` 
+
+
+### Troubleshooting
+
+1. Projects fail to load and the backend terminal shows no request: 
+    Check that the backend is running (`python manage.py runserver`) and that you are using the correct URL for your target.
+
+2. The backend responds with `400 Bad Request`: 
+    The host is not in the backend's `ALLOWED_HOSTS`.
+
+3. Errors mention a missing `.g.dart` file:   
+    Run the code generation step again.
+
+
+### Quick Commands for PWS 
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+
+flutter run -d chrome --dart-define=API_BASE_URL=https://leow-vincent-myportofolio.pws.cs.ui.ac.id
+```
+
+
+
+
+## Tugas 7
+
+### AI Declaration
 Dalam pengerjaan tugas 7, AI digunakan dalam memahami beberapa konsep-konsep flutter seperti widget tree, state, serta mengidentifikasi fungsi dan kegunaan masing-masing widget. Secara umum, AI berguna dalam memahami dan berdiskusi tentang hal-hal yang tidak tertera dalam dokumentasi. Contohnya, AI dapat membantu menjelaskan bagaimana masing-masing widget saling berinteraksi dalam suatu aplikasi, serta bagaimana arsitektur pemrograman yang cocok digunakan dalam persoalan tertentu. 
 
 1. Widget tree dalam flutter adalah kerangka hierarkis yang menunjukkan hubungan antar-widget dalam sebuah antarmuka. Dalam ini, hubungan parent-child secara umum berarti parent widget akan membungkus child widget di dalamnya. Sebagai contoh, widget Center yang membungkus widget Text akan mengetengahkan widget Text tersebut.
@@ -47,9 +126,9 @@ Dalam pengerjaan tugas 7, AI digunakan dalam memahami beberapa konsep-konsep flu
     Terakhir, _full restart_ diperlukan ketika terdapat perubahan yang memerlukan aplikasi dijalankan ulang sepenuhnya, seperti perubahan pada kode native Android atau iOS.
 
 
-### Tugas 8
+## Tugas 8
 
-#### AI Declaration
+### AI Declaration
 Dalam pengerjaan tugas 8, saya menggunakan ChatGPT sebagai alat bantu untuk memahami konsep navigasi, struktur widget, layout, dan validasi form pada Flutter. AI juga digunakan untuk memeriksa kesesuaian penjelasan dengan implementasi kode pada repository.
 
 1. Perbedaan ketiga aksi navigator:
