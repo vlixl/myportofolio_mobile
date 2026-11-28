@@ -168,7 +168,7 @@ Untuk tugas ini secara khusus, saya menggunakan ChatGPT untuk brainstorming ide,
 
     Melempar `ApiException` menjaga status code, sehingga app dapat mengatasi sebuah 401 dengan meminta untuk login kembali. `FutureBuilder` mengubahnya menjadi tampilan error dengan retry. Sebuah `null` menutupi apa yang bermasalah, dan mudah untuk terlupakan.
 
-3. `SessionAuthentication` menggunakan sebuah cookie yang dikirim otomatis oleh browser ditambah proteksi CSRF, sehingga lebih cocok digunakan oleh website. Sedangkan, `TokenAuthentication` bekerja dengan mengirim `Authorization: Token <key>` dalam request header tanpa cookies atau CSRF, sehingga lebih cocok digunakan dalam mobile app. Hal itu adalah alasan app flutter menggunakannya. Session auth tetap diaktifkan untuk website Django, admin, dan browsable API DRF yang diakses melalui browser."
+3. `SessionAuthentication` menggunakan sebuah cookie yang dikirim otomatis oleh browser ditambah proteksi CSRF, sehingga lebih cocok digunakan oleh website. Sedangkan, `TokenAuthentication` bekerja dengan mengirim `Authorization: Token <key>` dalam request header tanpa cookies atau CSRF, sehingga lebih cocok digunakan dalam mobile app. Hal itu adalah alasan app flutter menggunakannya. Session auth tetap diaktifkan untuk website Django, admin, dan browsable API DRF yang diakses melalui browser.
 
 4. `build` (very_good_workflows) memeriksa kualitas kode dimulai dari `pub get`, `build_runner`, memeriksa format, `flutter analyze`, dan `flutter test` dengan coverage. Sedangkan, `build_apk` berjalan hanya bila `build` telah pass. Hal ini akan membangun APK yang menunjuk pada backend PWS dan mengunggahnya sebagai `app-release-apk`.
 

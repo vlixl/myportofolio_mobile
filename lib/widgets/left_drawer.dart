@@ -38,6 +38,14 @@ class LeftDrawer extends StatelessWidget {
     );
   }
 
+  // Closes the drawer, then opens the screen, so the drawer isn't
+  // still open when you come back
+  void _open(BuildContext context, Widget screen) {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.push(MaterialPageRoute(builder: (context) => screen));
+  }
+
   Widget _buildAuthSection(BuildContext context) {
     if (context.watch<AuthState>().isLoggedIn) {
       return ListTile(
@@ -53,18 +61,12 @@ class LeftDrawer extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.login),
           title: const Text('Login'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => LoginScreen()),
-          ),
+          onTap: () => _open(context, const LoginScreen()),
         ),
         ListTile(
           leading: const Icon(Icons.person_add),
           title: const Text('Register'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const RegisterScreen()),
-          ),
+          onTap: () => _open(context, const RegisterScreen()),
         ),
       ],
     );
@@ -91,27 +93,13 @@ class LeftDrawer extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.folder_outlined),
           title: const Text('View Projects'),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ProjectListScreen(),
-              ),
-            );
-          },
+          onTap: () => _open(context, const ProjectListScreen()),
         ),
 
         ListTile(
           leading: const Icon(Icons.emoji_events_outlined),
           title: const Text('View Achievements'),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const AchievementListScreen(),
-              ),
-            );
-          },
+          onTap: () => _open(context, const AchievementListScreen()),
         ),
 
         ListTile(
@@ -121,10 +109,7 @@ class LeftDrawer extends StatelessWidget {
           onTap: () async {
             if (!await ensureLoggedIn(context)) return;
             if (!context.mounted) return;
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const ProjectFormPage()),
-            );
+            _open(context, const ProjectFormPage());
           },
         ),
 
@@ -135,12 +120,7 @@ class LeftDrawer extends StatelessWidget {
           onTap: () async {
             if (!await ensureLoggedIn(context)) return;
             if (!context.mounted) return;
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const AchievementFormPage(),
-              ),
-            );
+            _open(context, const AchievementFormPage());
           },
         ),
       ],
