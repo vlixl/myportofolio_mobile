@@ -12,7 +12,7 @@ This guide explains how to run the MyPortfolio Flutter app on your machine.
 - One of the following targets:
   - An Android emulator, set up through Android Studio's Device Manager
   - Google Chrome
-- The MyPortfolio Django backend, running locally (Follow its `SETUP.md`)
+- The MyPortfolio Django backend on https://github.com/vlixl/myportofolio (Follow its `SETUP.md`)
 
 ### 1. Build
 
