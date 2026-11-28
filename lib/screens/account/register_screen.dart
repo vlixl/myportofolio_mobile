@@ -22,6 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String _password = '';
   String _passwordConfirmation = '';
   bool _isSubmitting = false;
+  bool _hidePassword = true;
 
   /// Errors returned by Django, keyed by field (username, password1, password2).
   Map<String, String> _serverErrors = {};
@@ -88,92 +89,207 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  InputDecoration _decoration(String label, String field) {
+  Widget _buildTitle(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      spacing: 8,
+      children: [
+        CircleAvatar(
+          radius: 32,
+          backgroundColor: theme.colorScheme.primaryContainer,
+          foregroundColor: theme.colorScheme.onPrimaryContainer,
+          child: const Icon(Icons.person_add_outlined, size: 32),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Create an account',
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          'Sign up to start building your portfolio',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Shared look for all fields, plus the server's error for that field
+  InputDecoration _fieldDecoration(String label, IconData icon, String field) {
     return InputDecoration(
-      hintText: label,
       labelText: label,
+      prefixIcon: Icon(icon),
       errorText: _serverErrors[field],
       errorMaxLines: 5,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(5)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    );
+  }
+
+  // Eye button to show or hide the passwords
+  Widget _buildVisibilityToggle() {
+    return IconButton(
+      icon: Icon(
+        _hidePassword
+            ? Icons.visibility_outlined
+            : Icons.visibility_off_outlined,
+      ),
+      onPressed: () {
+        setState(() {
+          _hidePassword = !_hidePassword;
+        });
+      },
+    );
+  }
+
+  Widget _buildUsernameField() {
+    return TextFormField(
+      decoration: _fieldDecoration(
+        'Username',
+        Icons.person_outline,
+        'username',
+      ),
+      textInputAction: TextInputAction.next,
+      onChanged: (value) => _username = value.trim(),
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) {
+          return 'Username cannot be empty!';
+        }
+        return null;
+      },
+    );
+  }
+
+  Widget _buildPasswordField() {
+    return TextFormField(
+      obscureText: _hidePassword,
+      decoration: _fieldDecoration(
+        'Password',
+        Icons.lock_outline,
+        'password1',
+      ).copyWith(suffixIcon: _buildVisibilityToggle()),
+      textInputAction: TextInputAction.next,
+      onChanged: (value) => _password = value,
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return 'Password cannot be empty!';
+        }
+        return null;
+      },
+    );
+  }
+
+  Widget _buildConfirmPasswordField() {
+    return TextFormField(
+      obscureText: _hidePassword,
+      decoration: _fieldDecoration(
+        'Confirm password',
+        Icons.lock_outline,
+        'password2',
+      ),
+      // Pressing Enter on the keyboard registers
+      textInputAction: TextInputAction.done,
+      onFieldSubmitted: (_) => _isSubmitting ? null : _submit(),
+      onChanged: (value) => _passwordConfirmation = value,
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return 'Please confirm your password!';
+        }
+        if (value != _password) {
+          return 'Passwords do not match!';
+        }
+        return null;
+      },
+    );
+  }
+
+  Widget _buildSubmitButton() {
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      onPressed: _isSubmitting ? null : _submit,
+      child: _isSubmitting
+          ? const SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Text('Register', style: TextStyle(fontSize: 16)),
+    );
+  }
+
+  Widget _buildLoginLink() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Text('Already have an account?'),
+        TextButton(
+          onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+          child: const Text('Log in'),
+        ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    final fields = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildTitle(context),
+        const SizedBox(height: 32),
+        _buildUsernameField(),
+        const SizedBox(height: 16),
+        _buildPasswordField(),
+        const SizedBox(height: 16),
+        _buildConfirmPasswordField(),
+        // Errors from Django that don't belong to one field
+        if (_serverErrors['__all__'] != null) ...[
+          const SizedBox(height: 16),
+          Text(
+            _serverErrors['__all__']!,
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+        ],
+        const SizedBox(height: 24),
+        _buildSubmitButton(),
+        const SizedBox(height: 8),
+        _buildLoginLink(),
+      ],
+    );
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Register')),
+      backgroundColor: theme.colorScheme.surfaceContainerLow,
+      appBar: AppBar(
+        title: const Text('Register'),
+        backgroundColor: Colors.transparent,
+      ),
       body: Form(
         key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                decoration: _decoration('Username', 'username'),
-                onChanged: (value) => _username = value.trim(),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Username cannot be empty!';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                obscureText: true,
-                decoration: _decoration('Password', 'password1'),
-                onChanged: (value) => _password = value,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Password cannot be empty!';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                obscureText: true,
-                decoration: _decoration('Confirm password', 'password2'),
-                onChanged: (value) => _passwordConfirmation = value,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please confirm your password!';
-                  }
-                  if (value != _password) {
-                    return 'Passwords do not match!';
-                  }
-                  return null;
-                },
-              ),
-              if (_serverErrors['__all__'] != null) ...[
-                const SizedBox(height: 16),
-                Text(
-                  _serverErrors['__all__']!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+        // Center outside the scroll view, so the card is centered vertically too
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: ConstrainedBox(
+              // Keeps the form a comfortable width on wide screens
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
                 ),
-              ],
-              const SizedBox(height: 24),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 40, 32, 24),
+                  child: fields,
                 ),
-                onPressed: _isSubmitting ? null : _submit,
-                child: _isSubmitting
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Register'),
               ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: _isSubmitting ? null : () => Navigator.pop(context),
-                child: const Text('Already have an account? Login'),
-              ),
-            ],
+            ),
           ),
         ),
       ),
