@@ -58,15 +58,16 @@ class MyHomePage extends StatelessWidget {
       );
     }),
 
-    ItemHomepage(
-      "Add Achievement",
-      Icons.add_circle,
-      Colors.lightBlue,
-      (BuildContext context) => Navigator.push(
+    ItemHomepage("Add Achievement", Icons.add_circle, Colors.lightBlue, (
+      BuildContext context,
+    ) async {
+      if (!await ensureLoggedIn(context)) return;
+      if (!context.mounted) return;
+      Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const AchievementFormPage()),
-      ),
-    ),
+      );
+    }),
 
     ItemHomepage("Logout", Icons.logout, Colors.red, (BuildContext context) {
       context.read<AuthState>().logout();
