@@ -1,32 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 
-class InfoCard extends StatelessWidget {
-  // Information card displaying a title and its associated content.
-  final String title;
-  final String content;
-
-  const InfoCard({super.key, required this.title, required this.content});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 2.0,
-      child: Container(
-        width: MediaQuery.of(context).size.width / 3.5,
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8.0),
-            Text(content),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class ItemCard extends StatelessWidget {
   final ItemHomepage item;
 
@@ -34,9 +8,33 @@ class ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final pastel = Color.lerp(theme.colorScheme.surface, item.color, 0.10);
+
+    final icon = CircleAvatar(
+      radius: 28,
+      backgroundColor: item.color,
+      foregroundColor: Colors.white,
+      child: Icon(item.icon, size: 28),
+    );
+
+    final title = Text(
+      item.name,
+      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      maxLines: 1,
+    );
+
+    final content = Column(
+      spacing: 16,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [icon, title],
+    );
+
     return Material(
-      color: item.color,
-      borderRadius: BorderRadius.circular(12),
+      color: pastel,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
           ScaffoldMessenger.of(context)
@@ -50,22 +48,9 @@ class ItemCard extends StatelessWidget {
 
           item.onTap(context);
         },
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(item.icon, color: Colors.white, size: 30.0),
-                const Padding(padding: EdgeInsets.all(3)),
-                Text(
-                  item.name,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ],
-            ),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40),
+          child: content,
         ),
       ),
     );

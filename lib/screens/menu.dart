@@ -26,9 +26,9 @@ class MyHomePage extends StatelessWidget {
   final String nama = "Leow Vincent Vintizel";
   final String kelas = "PBP F";
 
-  late final List<ItemHomepage> items = [
+  late final List<ItemHomepage> exploreItems = [
     ItemHomepage(
-      "View Projects",
+      "Projects",
       Icons.folder,
       Colors.purple,
       (BuildContext context) => Navigator.push(
@@ -38,7 +38,7 @@ class MyHomePage extends StatelessWidget {
     ),
 
     ItemHomepage(
-      "View Achievements",
+      "Achievements",
       Icons.emoji_events,
       Colors.amber,
       (BuildContext context) => Navigator.push(
@@ -46,7 +46,9 @@ class MyHomePage extends StatelessWidget {
         MaterialPageRoute(builder: (context) => const AchievementListScreen()),
       ),
     ),
+  ];
 
+  late final List<ItemHomepage> createItems = [
     ItemHomepage("Add Project", Icons.add_circle, Colors.blue, (
       BuildContext context,
     ) async {
@@ -68,7 +70,9 @@ class MyHomePage extends StatelessWidget {
         MaterialPageRoute(builder: (context) => const AchievementFormPage()),
       );
     }),
+  ];
 
+  late final List<ItemHomepage> authItems = [
     ItemHomepage("Logout", Icons.logout, Colors.red, (BuildContext context) {
       context.read<AuthState>().logout();
       ScaffoldMessenger.of(
@@ -77,65 +81,135 @@ class MyHomePage extends StatelessWidget {
     }),
   ];
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'MyPortfolio',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-      ),
-      drawer: const LeftDrawer(),
-      // Scrolls when the buttons don't fit on screen
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+  Widget _buildSection(
+    BuildContext context,
+    String title,
+    List<ItemHomepage> items,
+  ) {
+    final heading = Text(
+      title,
+      style: Theme.of(context).textTheme.headlineSmall,
+    );
+
+    final grid = GridView.count(
+      primary: false,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: 16,
+      mainAxisSpacing: 16,
+      mainAxisExtent: 180,
+      crossAxisCount: MediaQuery.sizeOf(context).width > 600 ? 2 : 1,
+      shrinkWrap: true,
+      children: items.map((item) => ItemCard(item)).toList(),
+    );
+
+    return Column(
+      spacing: 16,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [heading, grid],
+    );
+  }
+
+  // Big card at the top with the welcome text and my details
+  Widget _buildHero(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.primaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.all(32),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                InfoCard(title: 'NPM', content: npm),
-                InfoCard(title: 'Name', content: nama),
-                InfoCard(title: 'Class', content: kelas),
-              ],
-            ),
-
-            const SizedBox(height: 16.0),
-
-            Center(
-              child: Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 16.0),
-                    child: Text(
-                      'Welcome to MyPortfolio Mobile!',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18.0,
-                      ),
-                    ),
-                  ),
-
-                  GridView.count(
-                    // The page scrolls, so the grid itself doesn't
-                    primary: false,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(20),
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    crossAxisCount: 3,
-                    shrinkWrap: true,
-                    children: items.map((ItemHomepage item) {
-                      return ItemCard(item);
-                    }).toList(),
-                  ),
-                ],
+            Text(
+              'PERSONAL PORTFOLIO',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+                letterSpacing: 3,
               ),
             ),
+            const SizedBox(height: 12),
+            Text(
+              'Welcome to MyPortfolio',
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'A curious little CS student who loves mathematics, elegant code, and refactoring things that probably didn\'t need refactoring.',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const Divider(height: 48),
+            _buildDetail(context, 'Name', nama),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: _buildDetail(context, 'NPM', npm)),
+                Expanded(child: _buildDetail(context, 'Class', kelas)),
+              ],
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  // A small grey label with a bold value under it
+  Widget _buildDetail(BuildContext context, String label, String value) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        Text(
+          value,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    final content = Column(
+      spacing: 32,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHero(context),
+        _buildSection(context, 'Explore', exploreItems),
+        _buildSection(context, 'Create', createItems),
+        _buildSection(context, 'Account', authItems),
+      ],
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('MyPortfolio'),
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: theme.colorScheme.onPrimary,
+      ),
+      drawer: const LeftDrawer(),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: content,
+          ),
         ),
       ),
     );
